@@ -194,12 +194,8 @@ __author__ = "Martin Blais <blais@furius.ca>"
 # EXTERNAL DECLARATIONS
 #===============================================================================
 
-import sys, logging
-logging.basicConfig()
-logging.root.setLevel(logging.INFO)
-logger = logging.getLogger("generator")
-
-from imagizer.encoding import unicode2html
+import sys
+import logging
 
 import os
 import os.path as op
@@ -207,9 +203,24 @@ from functools import lru_cache
 from os.path import join, dirname, basename, normpath, splitext
 from os.path import isfile, islink, isdir, exists
 
-import re, string, time, random, locale
+import re
+import string
+import time
+import random
+import locale
 
 import distutils.sysconfig
+from ..encoding import unicode2html
+from ..config    import Config
+from ..exif      import Exif
+from ..parser    import AttrFile
+from ..template import Templates, GALLERY_JS, ZIP_JS, PHOTO_JS
+from ..curator import  FCache, urlquote, split_filename, check_thumbnail_size, relative_path as rel
+from ..imagemagick import ImageMagick
+
+logging.basicConfig()
+logging.root.setLevel(logging.INFO)
+logger = logging.getLogger("generator")
 
 
 @lru_cache
@@ -232,30 +243,24 @@ else:
 try:
     import Image as PilImage
     import ImageFile
-except ImportError as e:
+except ImportError:
     try:
         from PIL import Image as PilImage
         from PIL import ImageFile
-    except ImportError as e:
+    except ImportError:
         PilImage = None
 ImageFile.MAXBLOCK = 1<<30
 PilImage.MAX_IMAGE_PIXELS = None
 
-from imagizer.config    import Config
 config = Config()
 config.load(ConfFile)
 if os.getenv("LANGUAGE"):
     try:
         locale.setlocale(locale.LC_ALL, os.getenv("LANGUAGE"))
-    except:
+    except Exception:
         locale.setlocale(locale.LC_ALL, config.Locale)
 else:
     locale.setlocale(locale.LC_ALL, config.Locale)
-from imagizer.exif      import Exif
-from imagizer.parser    import AttrFile
-from imagizer.template import Templates, GALLERY_JS, ZIP_JS, PHOTO_JS
-from imagizer.curator import  FCache, urlquote, split_filename, check_thumbnail_size, relative_path as rel
-from imagizer.imagemagick import ImageMagick
 templates = Templates()
 fcachesizes = FCache()
 magick = ImageMagick()
@@ -265,14 +270,18 @@ ver_sep = "<BR>\n"
 dirnavsep = " / "
 fast_imgexts = [ 'jpeg', 'jpg', 'gif', 'png', 'rgb', 'pbm', 'pgm', 'ppm', \
                  'tiff', 'tif', 'rast', 'xbm', 'bmp' ]
+exclude_imgexts = [ 'ico' ]
+
 
 def imgwhat(filename, fast=None):
 
     """Faster, sloppier, imgwhat, that doesn't require opening the file if we
     specified that it should be fast."""
-
+    (base, ext) = splitext(filename)
+    if ext[1:].lower() in exclude_imgexts:
+        return None
     if fast:
-        (base, ext) = splitext(filename)
+
         if ext[1:].lower() in fast_imgexts:
             return ext.lower()
         else:
@@ -327,7 +336,7 @@ class Directory(object):
 
         pattr = join(root, self._path, dirattr_fn)
         longtitle = op.split(self._basename)[1]
-        if not longtitle in [config.ScaledImages["Suffix"], config.Thumbnails["Suffix"]]:
+        if longtitle not in [config.ScaledImages["Suffix"], config.Thumbnails["Suffix"]]:
             self._attrfile = AttrFile(pattr)
             if exists(pattr) and isfile(pattr):
                 self._attrfile.read()
@@ -339,7 +348,7 @@ class Directory(object):
             if "date" not in self._attrfile:
                 try:
                     self._attrfile["date"] = time.strftime("%A, %d %B %Y", time.strptime(longtitle[:10], "%Y-%m-%d")).capitalize().decode(config.Coding)
-                except:
+                except Exception:
                     self._attrfile["date"] = ""
             if "title" not in self._attrfile:
                 if len(longtitle) > 11 and  len(self._attrfile["date"]) > 1:
@@ -414,7 +423,7 @@ class Directory(object):
                 continue
             self._images.append(img)
 
-        if not longtitle in [config.ScaledImages["Suffix"], config.Thumbnails["Suffix"]]:
+        if longtitle not in [config.ScaledImages["Suffix"], config.Thumbnails["Suffix"]]:
         # fix the problem if there are many pages ...
             if self._attrfile["image"] != "":
                 if not op.isfile(join(self._curdir, self._attrfile["image"])):
@@ -427,7 +436,8 @@ class Directory(object):
                             self._attrfile["image"] = op.join(op.split(i._path)[1], self._attrfile["image"])
                             found = True
                             break
-                    if not found: self._attrfile["image"] = ""
+                    if not found:
+                        self._attrfile["image"] = ""
         # here we try to find an random image that will represente the whole folder
             if self._attrfile["image"] == "":
                 if len(self._images) > 0:
@@ -485,18 +495,6 @@ class Directory(object):
                 return True
         return False
 
-#-------------------------------------------------------------------------------
-#
-def Dir_cmpdates(dir1, dir2):
-    """Compare two subdirectories by date."""
-
-#     t1, t2 = map(lambda x: os.stat(x._path).st_ctime, [dir1, dir2])
-    t1, t2 = [os.stat(x._path).st_ctime for x in [dir1, dir2]]
-    c = cmp(t1, t2)
-    if c != 0:
-        return c
-    return cmp(dir1, dir2)
-
 
 #===============================================================================
 # CLASS Image
@@ -540,8 +538,10 @@ class Image(object):
         """
 
         self._filename = join(self._dir._path, self._base)
-        if self._repn: self._filename += opts.separator + self._repn
-        if self._ext: self._filename += self._ext
+        if self._repn:
+            self._filename += opts.separator + self._repn
+        if self._ext:
+            self._filename += self._ext
 
         # Create attrfile object.
         if self._attr:
@@ -566,11 +566,11 @@ class Image(object):
             if a:
                 try:
                     self.handleDescription(a)
-                except:
+                except Exception:
                     msg = f"in attributes file {a._path}"
                     logger.error(msg)
                     sys.stderr.write("Error: "+msg)
-		
+
         filename = join(opts.root, self._filename)
         try:
             self._exif, self._comment = exif(filename)
@@ -635,7 +635,6 @@ class Image(object):
         #
 
         # 1) the first of the affinity repn which is an image file
-        found = 0
         for ref in opts.repn_affinity:
             for f in self._salts + self._calts:
                 if ref.search(f):
@@ -663,7 +662,8 @@ class Image(object):
             eee = self._salts
 
         for f in eee:
-            if not f.startswith('.'): f = opts.separator + f
+            if not f.startswith('.'):
+                f = opts.separator + f
             ff = self._base + f
             paf = join(absdirname, ff)
             if imgwhat(paf, opts.fast):
@@ -727,7 +727,7 @@ class Image(object):
                     try:
                         # Clear cache for thumbnail size.
                         del imageSizeCache[ athumbfn ]
-                    except:
+                    except Exception:
                         pass
                 else:
                     logger.debug("thumbnail '%s' already generated (size ok)", self._thumbfn)
@@ -816,7 +816,7 @@ class Image(object):
                     try:
                         # Clear cache for thumbnail size.
                         del imageSizeCache[ ascaledfn ]
-                    except:
+                    except Exception:
                         pass
                 else:
                     logger.info("thumbnail '%s' already generated (size ok)", self._scaledfn)
@@ -1014,11 +1014,11 @@ def generateSummary(fn, allimages):
     otext = u""
 
     for i in allimages:
-        l = i._filename
-        l += ','
+        line = i._filename
+        line += ','
         if i._title:
-            l += i._title
-        otext += l.replace('\n', ' ') + '\n'
+            line += i._title
+        otext += line.replace('\n', ' ') + '\n'
 
     # Write out file.
     try:
@@ -1066,7 +1066,7 @@ def clean(allimages, alldirs):
                     os.unlink(thumbfn)
                     img._thumbfn = None
                 except Exception as error:
-                    logger.error("Error: deleting %s (%s: %s)", thumbfn, type(error), error) 
+                    logger.error("Error: deleting %s (%s: %s)", thumbfn, type(error), error)
 
     for d in alldirs:
         files = dircache_listdir(join(opts.root, d._path))
@@ -1235,7 +1235,7 @@ def dirnav(cd, directory, rootname="(root)", dirsep=dirnavsep):
     comps = []
     for d in dirs:
         f = urlquote(os.path.join(rel(d._pagefn, cd)))
-        if d._parent == None:
+        if d._parent is None:
             name = rootname
         elif d._attrfile and d._attrfile.get("title"):
             name = unicode2html(d._attrfile.get("title"))
@@ -1628,13 +1628,13 @@ def main():
 
     magick.set_path(opts.magick_path)
 
-    if opts.pil == None and opts.old_magick == None :
+    if opts.pil is None and opts.old_magick is None :
         opts.pil = 1
 
     if opts.templates:
         opts.templates = op.expanduser(opts.templates)
 
-    if (opts.magick_path or opts.old_magick != None) and opts.no_magick:
+    if (opts.magick_path or opts.old_magick is not None) and opts.no_magick:
         logger.error("Ambiguous options, use Magick or not?")
         sys.exit(1)
 
@@ -1681,7 +1681,7 @@ def main():
         opts.repn_affinity = []
 
     if len([_f for _f in [opts.out_along, opts.out_subdirs,
-                          opts.out_onedir] if _f]) > 1:        
+                          opts.out_onedir] if _f]) > 1:
         logger.error("Make up your mind, which outputs?")
         sys.exit(1)
     elif  len([_f for _f in [opts.out_along, opts.out_subdirs,
