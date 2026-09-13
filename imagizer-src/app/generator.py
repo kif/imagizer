@@ -644,7 +644,6 @@ class Image(object):
         #
 
         # 1) the first of the affinity repn which is an image file
-        found = 0
         for ref in opts.repn_affinity:
             for f in self._salts + self._calts:
                 if ref.search(f):
@@ -1244,7 +1243,7 @@ def dirnav(cd, directory, rootname="(root)", dirsep=dirnavsep):
     comps = []
     for d in dirs:
         f = urlquote(os.path.join(rel(d._pagefn, cd)))
-        if d._parent == None:
+        if d._parent is None:
             name = rootname
         elif d._attrfile and d._attrfile.get("title"):
             name = unicode2html(d._attrfile.get("title"))
@@ -1637,13 +1636,13 @@ def main():
 
     magick.set_path(opts.magick_path)
 
-    if opts.pil == None and opts.old_magick == None :
+    if opts.pil is None and opts.old_magick is None :
         opts.pil = 1
 
     if opts.templates:
         opts.templates = op.expanduser(opts.templates)
 
-    if (opts.magick_path or opts.old_magick != None) and opts.no_magick:
+    if (opts.magick_path or opts.old_magick is not None) and opts.no_magick:
         logger.error("Ambiguous options, use Magick or not?")
         sys.exit(1)
 
