@@ -194,7 +194,8 @@ __author__ = "Martin Blais <blais@furius.ca>"
 # EXTERNAL DECLARATIONS
 #===============================================================================
 
-import sys, logging
+import sys
+import logging
 logging.basicConfig()
 logging.root.setLevel(logging.INFO)
 logger = logging.getLogger("generator")
@@ -207,7 +208,11 @@ from functools import lru_cache
 from os.path import join, dirname, basename, normpath, splitext
 from os.path import isfile, islink, isdir, exists
 
-import re, string, time, random, locale
+import re
+import string
+import time
+import random
+import locale
 
 import distutils.sysconfig
 
@@ -232,11 +237,11 @@ else:
 try:
     import Image as PilImage
     import ImageFile
-except ImportError as e:
+except ImportError:
     try:
         from PIL import Image as PilImage
         from PIL import ImageFile
-    except ImportError as e:
+    except ImportError:
         PilImage = None
 ImageFile.MAXBLOCK = 1<<30
 PilImage.MAX_IMAGE_PIXELS = None
@@ -265,14 +270,18 @@ ver_sep = "<BR>\n"
 dirnavsep = " / "
 fast_imgexts = [ 'jpeg', 'jpg', 'gif', 'png', 'rgb', 'pbm', 'pgm', 'ppm', \
                  'tiff', 'tif', 'rast', 'xbm', 'bmp' ]
+exclude_imgexts = [ 'ico' ]
+
 
 def imgwhat(filename, fast=None):
 
     """Faster, sloppier, imgwhat, that doesn't require opening the file if we
     specified that it should be fast."""
-
+    (base, ext) = splitext(filename)
+    if ext[1:].lower() in exclude_imgexts:
+        return None
     if fast:
-        (base, ext) = splitext(filename)
+
         if ext[1:].lower() in fast_imgexts:
             return ext.lower()
         else:
@@ -327,7 +336,7 @@ class Directory(object):
 
         pattr = join(root, self._path, dirattr_fn)
         longtitle = op.split(self._basename)[1]
-        if not longtitle in [config.ScaledImages["Suffix"], config.Thumbnails["Suffix"]]:
+        if longtitle not in [config.ScaledImages["Suffix"], config.Thumbnails["Suffix"]]:
             self._attrfile = AttrFile(pattr)
             if exists(pattr) and isfile(pattr):
                 self._attrfile.read()
@@ -414,7 +423,7 @@ class Directory(object):
                 continue
             self._images.append(img)
 
-        if not longtitle in [config.ScaledImages["Suffix"], config.Thumbnails["Suffix"]]:
+        if longtitle not in [config.ScaledImages["Suffix"], config.Thumbnails["Suffix"]]:
         # fix the problem if there are many pages ...
             if self._attrfile["image"] != "":
                 if not op.isfile(join(self._curdir, self._attrfile["image"])):
@@ -570,7 +579,7 @@ class Image(object):
                     msg = f"in attributes file {a._path}"
                     logger.error(msg)
                     sys.stderr.write("Error: "+msg)
-		
+
         filename = join(opts.root, self._filename)
         try:
             self._exif, self._comment = exif(filename)
@@ -1066,7 +1075,7 @@ def clean(allimages, alldirs):
                     os.unlink(thumbfn)
                     img._thumbfn = None
                 except Exception as error:
-                    logger.error("Error: deleting %s (%s: %s)", thumbfn, type(error), error) 
+                    logger.error("Error: deleting %s (%s: %s)", thumbfn, type(error), error)
 
     for d in alldirs:
         files = dircache_listdir(join(opts.root, d._path))
@@ -1681,7 +1690,7 @@ def main():
         opts.repn_affinity = []
 
     if len([_f for _f in [opts.out_along, opts.out_subdirs,
-                          opts.out_onedir] if _f]) > 1:        
+                          opts.out_onedir] if _f]) > 1:
         logger.error("Make up your mind, which outputs?")
         sys.exit(1)
     elif  len([_f for _f in [opts.out_along, opts.out_subdirs,
