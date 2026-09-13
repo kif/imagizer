@@ -575,7 +575,7 @@ class Image(object):
             if a:
                 try:
                     self.handleDescription(a)
-                except:
+                except Exception:
                     msg = f"in attributes file {a._path}"
                     logger.error(msg)
                     sys.stderr.write("Error: "+msg)
@@ -671,7 +671,8 @@ class Image(object):
             eee = self._salts
 
         for f in eee:
-            if not f.startswith('.'): f = opts.separator + f
+            if not f.startswith('.'):
+                f = opts.separator + f
             ff = self._base + f
             paf = join(absdirname, ff)
             if imgwhat(paf, opts.fast):
@@ -735,7 +736,7 @@ class Image(object):
                     try:
                         # Clear cache for thumbnail size.
                         del imageSizeCache[ athumbfn ]
-                    except:
+                    except Exception:
                         pass
                 else:
                     logger.debug("thumbnail '%s' already generated (size ok)", self._thumbfn)
@@ -824,7 +825,7 @@ class Image(object):
                     try:
                         # Clear cache for thumbnail size.
                         del imageSizeCache[ ascaledfn ]
-                    except:
+                    except Exception:
                         pass
                 else:
                     logger.info("thumbnail '%s' already generated (size ok)", self._scaledfn)
@@ -1022,11 +1023,11 @@ def generateSummary(fn, allimages):
     otext = u""
 
     for i in allimages:
-        l = i._filename
-        l += ','
+        line = i._filename
+        line += ','
         if i._title:
-            l += i._title
-        otext += l.replace('\n', ' ') + '\n'
+            line += i._title
+        otext += line.replace('\n', ' ') + '\n'
 
     # Write out file.
     try:
