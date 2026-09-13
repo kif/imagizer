@@ -196,11 +196,6 @@ __author__ = "Martin Blais <blais@furius.ca>"
 
 import sys
 import logging
-logging.basicConfig()
-logging.root.setLevel(logging.INFO)
-logger = logging.getLogger("generator")
-
-from imagizer.encoding import unicode2html
 
 import os
 import os.path as op
@@ -215,6 +210,17 @@ import random
 import locale
 
 import distutils.sysconfig
+from ..encoding import unicode2html
+from ..config    import Config
+from ..exif      import Exif
+from ..parser    import AttrFile
+from ..template import Templates, GALLERY_JS, ZIP_JS, PHOTO_JS
+from ..curator import  FCache, urlquote, split_filename, check_thumbnail_size, relative_path as rel
+from ..imagemagick import ImageMagick
+
+logging.basicConfig()
+logging.root.setLevel(logging.INFO)
+logger = logging.getLogger("generator")
 
 
 @lru_cache
@@ -246,21 +252,15 @@ except ImportError:
 ImageFile.MAXBLOCK = 1<<30
 PilImage.MAX_IMAGE_PIXELS = None
 
-from imagizer.config    import Config
 config = Config()
 config.load(ConfFile)
 if os.getenv("LANGUAGE"):
     try:
         locale.setlocale(locale.LC_ALL, os.getenv("LANGUAGE"))
-    except:
+    except Exception:
         locale.setlocale(locale.LC_ALL, config.Locale)
 else:
     locale.setlocale(locale.LC_ALL, config.Locale)
-from imagizer.exif      import Exif
-from imagizer.parser    import AttrFile
-from imagizer.template import Templates, GALLERY_JS, ZIP_JS, PHOTO_JS
-from imagizer.curator import  FCache, urlquote, split_filename, check_thumbnail_size, relative_path as rel
-from imagizer.imagemagick import ImageMagick
 templates = Templates()
 fcachesizes = FCache()
 magick = ImageMagick()
@@ -348,7 +348,7 @@ class Directory(object):
             if "date" not in self._attrfile:
                 try:
                     self._attrfile["date"] = time.strftime("%A, %d %B %Y", time.strptime(longtitle[:10], "%Y-%m-%d")).capitalize().decode(config.Coding)
-                except:
+                except Exception:
                     self._attrfile["date"] = ""
             if "title" not in self._attrfile:
                 if len(longtitle) > 11 and  len(self._attrfile["date"]) > 1:
@@ -436,7 +436,8 @@ class Directory(object):
                             self._attrfile["image"] = op.join(op.split(i._path)[1], self._attrfile["image"])
                             found = True
                             break
-                    if not found: self._attrfile["image"] = ""
+                    if not found:
+                        self._attrfile["image"] = ""
         # here we try to find an random image that will represente the whole folder
             if self._attrfile["image"] == "":
                 if len(self._images) > 0:
@@ -494,18 +495,6 @@ class Directory(object):
                 return True
         return False
 
-#-------------------------------------------------------------------------------
-#
-def Dir_cmpdates(dir1, dir2):
-    """Compare two subdirectories by date."""
-
-#     t1, t2 = map(lambda x: os.stat(x._path).st_ctime, [dir1, dir2])
-    t1, t2 = [os.stat(x._path).st_ctime for x in [dir1, dir2]]
-    c = cmp(t1, t2)
-    if c != 0:
-        return c
-    return cmp(dir1, dir2)
-
 
 #===============================================================================
 # CLASS Image
@@ -549,8 +538,10 @@ class Image(object):
         """
 
         self._filename = join(self._dir._path, self._base)
-        if self._repn: self._filename += opts.separator + self._repn
-        if self._ext: self._filename += self._ext
+        if self._repn:
+            self._filename += opts.separator + self._repn
+        if self._ext:
+            self._filename += self._ext
 
         # Create attrfile object.
         if self._attr:
