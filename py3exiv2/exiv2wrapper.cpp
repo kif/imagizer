@@ -930,14 +930,15 @@ void IptcTag::setRawValues(const boost::python::list& values)
     {
         // The tag is not repeatable but we are trying to assign it more than
         // one value.
+        // kerInvalidKey is translated to KeyError, as NON_REPEATABLE was.
 #ifdef HAVE_CLASS_ERROR_CODE
     {
-        throw Exiv2::Error(Exiv2::ErrorCode::kerInvalidDataset, "Tag not repeatable");
+        throw Exiv2::Error(Exiv2::ErrorCode::kerInvalidKey, "Tag not repeatable");
     }
 #else 
 #ifdef HAVE_EXIV2_ERROR_CODE
         {
-            throw Exiv2::Error(Exiv2::kerInvalidDataset, "Tag not repeatable");
+            throw Exiv2::Error(Exiv2::kerInvalidKey, "Tag not repeatable");
         }
 #else
         {
