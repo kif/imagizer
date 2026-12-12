@@ -32,7 +32,6 @@ py.install_sources([
 'exif_gexiv2.py',
 'exif.py',
 'exif_py3exiv2.py',
-'exif_pyexiv2.py',
 'exiftran.py',
 'fileutils.py',
 'fix_comment.py',

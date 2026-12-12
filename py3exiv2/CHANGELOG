@@ -1,5 +1,13 @@
 PYTHON3-EXIV2
 
+Vendored in imagizer as the sub-package ``imagizer.pyexiv2``
+ * Based on py3exiv2 0.12.0 (Vincent Vande Vyvre), GPL-3
+ * Built by imagizer's meson build (py3exiv2/meson.build); the standalone
+   setuptools/distutils/stdeb packaging and the Sphinx documentation were removed
+ * Local changes: relative imports, regex fixes, compatibility with exiv2 0.28
+   (Debian 13), silenced compile-time warnings, Python >= 3.7 only
+ * Tests moved to imagizer-src/test/pyexiv2 (run with ``python3 -m imagizer.test``)
+
 Change in 0.9.0  Wed, 09 Dec 2020
  * Add support for tag Xmp.mwg-rs.Regions/mwg-rs:
 
