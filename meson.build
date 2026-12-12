@@ -2,7 +2,7 @@ project('imagizer',
   'c', 'cython', 'cpp',
   license: 'GPL-2.0-or-later AND GPL-3.0-only AND MIT',
   meson_version: '>= 0.60',
-  version: '9.0.0',
+  version: '9.1.0',
   default_options : 'cpp_std=c++11'
 )
 
