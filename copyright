@@ -1,3 +1,16 @@
+Imagizer is distributed as a whole under the terms of the GNU General Public
+License; its components carry the following licenses:
+
+ * imagizer (imagizer-src/, src/, pyexiftran/), Jérôme Kieffer and contributors:
+   GPL-2.0-or-later (some files GPL-3.0-or-later), whose text follows below;
+   imagizer-src/_qt.py and imagizer-src/_pyqt6.py (from silx): MIT.
+ * py3exiv2 (py3exiv2/), vendored as imagizer.pyexiv2,
+   Copyright (C) 2006-2011 Olivier Tilloy, (C) 2015-2023 Vincent Vande Vyvre:
+   GPL-3.0-only (Python sources) and GPL-2.0-or-later (C++ wrapper);
+   the GPL-3 text is in py3exiv2/COPYING.
+
+-------------------------------------------------------------------------------
+
                     GNU GENERAL PUBLIC LICENSE
                        Version 2, June 1991
 

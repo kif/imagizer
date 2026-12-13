@@ -98,7 +98,7 @@ Pythom-imaging (PIL)
 python-glade2
 #exiftran
 numpy 
-pyexiv2
+py3exiv2 (inclus dans imagizer, sous-paquet imagizer.pyexiv2)
 
 
 

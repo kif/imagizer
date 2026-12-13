@@ -29,16 +29,12 @@ Provide the ImageMetadata class.
 """
 
 import os
-import sys
 import codecs
 
 from errno import ENOENT
 from itertools import chain
 
-if sys.version_info < (3, 3):
-    from collections import MutableMapping
-else:
-    from collections.abc import MutableMapping
+from collections.abc import MutableMapping
 
 from . import libexiv2python
 

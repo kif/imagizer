@@ -1,8 +1,8 @@
 project('imagizer',
   'c', 'cython', 'cpp',
-  license: 'MIT',
+  license: 'GPL-2.0-or-later AND GPL-3.0-only AND MIT',
   meson_version: '>= 0.60',
-  version: '9.0.0',
+  version: '9.1.0',
   default_options : 'cpp_std=c++11'
 )
 
@@ -30,7 +30,7 @@ exif_dep = dependency('libexif')
 jpeg_dep = dependency('libjpeg')
 subdir('imagizer-src')
 subdir('src')
-subdir('py3exiv2/src')
+subdir('py3exiv2')
 subdir('pyexiftran')
 subdir('gui')
 subdir('pixmaps')

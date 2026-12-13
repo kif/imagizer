@@ -1,9 +1,9 @@
 Package: python3-imagizer
-Version: 0:8.7.0-1~w2d0
+Version: 0:9.0.0-1~w2d0
 Architecture: amd64
 Maintainer: wheel2deb <wheel2deb@upciti.com>
-Installed-Size: 1865
-Depends: python3 (<< 3.14), python3 (>= 3.11~), python3-numpy, python3-pillow, python3:any
+Installed-Size: 2116
+Depends: libboost-python1.83.0 (>= 1.83.0), libboost-python1.83.0-py313, libc6 (>= 2.33), libexif12 (>= 0.6.21-1~), libexiv2-28 (>= 0.28.0), libgcc-s1 (>= 3.0), libjpeg62-turbo (>= 1.3.1), libstdc++6 (>= 13.1), python3 (<< 3.14), python3 (>= 3.11~), python3-numpy, python3-pillow, python3:any
 Section: python
 Priority: optional
 Description: Tools to manage a repostory of pictures

@@ -41,11 +41,7 @@ python3 -m unittest discover -s imagizer-src/test -p 'test_*.py'   # from source
 python3 -m imagizer.test                                           # once installed
 ```
 
-The vendored `py3exiv2/` subproject has its own separate tests:
-
-```sh
-cd py3exiv2 && python test/TestsRunner.py
-```
+The tests of the vendored py3exiv2 live in `imagizer-src/test/test_pyexiv2/` (with their `data/` images) and are installed as `imagizer.test.test_pyexiv2`. They need the compiled `libexiv2python` extension, so they run against a *built* imagizer and the whole package is skipped when `imagizer.pyexiv2` cannot be imported. From source, that means they are skipped unless an imagizer is installed, in which case the installed copy is what gets tested. Note that `import imagizer` itself fails when `config.DefaultRepository` does not exist. Known py3exiv2 bugs are kept as `@unittest.expectedFailure` (see `ISSUE.md`).
 
 ## Architecture
 
@@ -55,14 +51,14 @@ Compiled extensions come from three subprojects, each with its own `meson.build`
 
 - **`src/`** — Cython: `down_sampler` (fast image downscaling) and `_tree` (directory tree walking).
 - **`pyexiftran/`** — C + Cython (`pyexiftran.pyx`) wrapping jpegtran-style lossless JPEG transforms; links `libjpeg`/`libexif`. This is what makes rotation lossless.
-- **`py3exiv2/`** — a **vendored** copy of the py3exiv2 library (EXIF/IPTC/XMP read-write via `exiv2` + boost::python). Treat it as a third-party dependency, not core imagizer code.
+- **`py3exiv2/`** — a **vendored** copy of the py3exiv2 library (0.12, EXIF/IPTC/XMP read-write via `exiv2` + boost::python), built by `py3exiv2/meson.build` and installed as the sub-package `imagizer.pyexiv2` (import it as `from . import pyexiv2`, never `import pyexiv2`). It has no packaging of its own. Treat it as third-party code: keep local changes minimal and record them in `py3exiv2/CHANGELOG`.
 
 Core modules and cross-cutting patterns worth knowing before editing:
 
 - **`photo.py`** — the central `Photo` class; nearly all per-image operations (rotation, resize, EXIF read/write, comment/title handling, trash) route through here. Uses PIL/pillow for pixels and `pyexiftran` for lossless ops.
 - **`config.py`** — the `config` object is a **Borg** (shared-state singleton): every `Config()` instance shares the same attributes. Reads `/etc/imagizer.conf` and `~/.imagizer` (POSIX) or the equivalent `imagizer.conf` files on Windows. Sample configs are the top-level `imagizer.conf-*` files.
 - **Qt abstraction** — GUI code imports from `qt.py`, which loads **PyQt6** through `_qt.py` (a silx-style binding shim). Import Qt symbols from `imagizer.qt`, not directly from `PyQt6`. `.ui` files live in `gui/` and are loaded at runtime via `buildUI`/`loadUi`.
-- **EXIF backend abstraction** — code imports `from .exif import Exif`; `exif.py` re-exports one backend. Alternatives exist (`exif_py3exiv2.py` — current default, `exif_gexiv2.py`, `exif_pyexiv2.py`). Change the backend in `exif.py`.
+- **EXIF backend abstraction** — code imports `from .exif import Exif`; `exif.py` re-exports one backend. Alternatives exist (`exif_py3exiv2.py` — current default, `exif_gexiv2.py`). Change the backend in `exif.py`.
 - **`interface.py`** — the large selector GUI controller (main window logic, keyboard shortcuts, batch actions).
 - **`imagecache.py`** — `ImageCache`/`image_cache`/`title_cache` provide in-memory caches of decoded images and titles, populated during the selector splash screen.
 
@@ -75,4 +71,4 @@ A directory is treated as an imagizer repository only if it contains a **`.selec
 - `*.orig` files (e.g. `photo.py.orig`, `interface.py.orig`) are stale merge artifacts — ignore them; edit the non-`.orig` file.
 - Generated artifacts checked into the tree (`*.c`/`*.html` next to `.pyx`, `build/`, `dist/`, `deb_dist/`, many `*.tar.gz`/`*.deb`/`*.whl`) are not source — edit the `.pyx`/`.py` originals.
 - The version has a single source of truth: `version:` in `meson.build`. At build time meson generates `imagizer/_version.py` from `imagizer-src/_version.py.in`, and `imagizer-src/__init__.py` imports `__version__` (and `__date__`) from it. `__date__` is computed from the modification date of `meson.build` at configure time. Bump the version in `meson.build` only.
-- License is mixed: `pyproject.toml` declares MIT, but most imagizer source files carry a GPL header.
+- License is mixed: most imagizer source files are GPL-2.0-or-later (a few GPL-3.0-or-later), `_qt.py`/`_pyqt6.py` are MIT, and the vendored py3exiv2 is GPL-3.0-only (Python) / GPL-2.0-or-later (C++). `meson.build`, `pyproject.toml` classifiers and the `copyright` header reflect this.
