@@ -23,7 +23,7 @@ echo "Building imagizer $VERSION"
 # --- build the wheel ----------------------------------------------------------
 python3 -m build -w
 
-WHEEL=$(ls dist/imagizer-"${VERSION}"-*linux_x86_64.whl 2>/dev/null | head -1)
+WHEEL=$(ls -t  dist/imagizer-"${VERSION}"-*linux_x86_64.whl 2>/dev/null | head -1)
 if [ -z "$WHEEL" ]; then
     echo "build-package.sh: no wheel for $VERSION found in dist/" >&2
     exit 1

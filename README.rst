@@ -27,10 +27,27 @@ For debian/ubuntu users: there is a script to build a deb package and install it
 ./build-package.sh
 
 For all the other :
-# python setup.py install
+# pip install .
+
+To run from the source tree without installing:
+./bootstrap.py selector
 
 Dependences
 -----------
+
+Building needs meson-python, Cython and the development packages of
+libjpeg, libexif, exiv2 and boost-python3 (on Debian: libjpeg-dev,
+libexif-dev, libexiv2-dev, libboost-python-dev).
+At run time: numpy, pillow and PyQt6 (for selector).
+
+The EXIF/IPTC/XMP bindings of py3exiv2 are included in imagizer (in py3exiv2/)
+and installed as the sub-package ``imagizer.pyexiv2``: there is no separate
+py3exiv2 to install.
+
+Tests
+-----
+
+python3 -m imagizer.test
 
 
 Detailed description of selector

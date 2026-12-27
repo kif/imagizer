@@ -1,3 +1,5 @@
+subdir('test_pyexiv2')
+
 py.install_sources([
 '__init__.py',
 '__main__.py',

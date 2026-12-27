@@ -4,7 +4,7 @@ import os
 import functools
 import struct
 bchr = functools.partial(struct.pack, 'B')
-import pyexiv2
+from imagizer import pyexiv2
 import glob
 
 def parse_exif(filename):

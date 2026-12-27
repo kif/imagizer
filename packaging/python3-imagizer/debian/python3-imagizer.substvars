@@ -1,2 +1,3 @@
+shlibs:Depends=libboost-python1.83.0 (>= 1.83.0), libboost-python1.83.0-py313, libc6 (>= 2.33), libexif12 (>= 0.6.21-1~), libexiv2-28 (>= 0.28.0), libgcc-s1 (>= 3.0), libjpeg62-turbo (>= 1.3.1), libstdc++6 (>= 13.1)
 misc:Depends=
 misc:Pre-Depends=

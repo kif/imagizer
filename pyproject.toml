@@ -15,6 +15,8 @@ classifiers = [
     'Intended Audience :: End Users/Desktop',
     'Intended Audience :: Developers',
     'Intended Audience :: Science/Research',
+    "License :: OSI Approved :: GNU General Public License v2 or later (GPLv2+)",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
     "License :: OSI Approved :: MIT License",
     'Operating System :: MacOS :: MacOS X',
     'Operating System :: Microsoft :: Windows',
