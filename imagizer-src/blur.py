@@ -46,11 +46,6 @@ except (ImportError, WindowsError) as e:
     logger.warning("Exception %s: FFTw3 not available. Falling back on Numpy" % e)
     fftw3 = None
 
-try:
-    import scipy.signal as scipy_signal
-except (ImportError, WindowsError) as e:
-    scipy_signal = None
-
 
 def gaussian(M, std):
     """
@@ -59,11 +54,7 @@ def gaussian(M, std):
     @param M: size of the function
     @param std: sigma value
     """
-    if scipy_signal is not None:
-        return scipy_signal.gaussian(M, std)
-    else:
-        return numpy.exp(-(((numpy.arange(M, dtype="float32") - (M / 2.0)) / std) ** 2) / 2.0)
-
+    return numpy.exp(-(((numpy.arange(M, dtype="float32") - (M / 2.0)) / std) ** 2) / 2.0)
 
 
 def expand(data, sigma, mode="constant", cval=0.0):
